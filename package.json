@@ -1,0 +1,13 @@
+{
+  "name": "pastorai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "supabase": "supabase",
+    "supabase:help": "supabase --help",
+    "supabase:version": "supabase --version"
+  },
+  "devDependencies": {
+    "supabase": "^2.105.0"
+  }
+}
