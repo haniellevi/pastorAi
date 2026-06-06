@@ -68,7 +68,7 @@ version: '3.8'
 
 services:
   evolution-api:
-    image: atendai/evolution-api:latest
+    image: rhuanpk/evolution-api:2.0.1
     container_name: evolution-api
     restart: always
     ports:
@@ -87,6 +87,10 @@ services:
       - DATABASE_PROVIDER=postgresql
       - DATABASE_CONNECTION_URI=postgresql://evolution:evolution_db_pass_129@postgres:5432/evolution?schema=public
       - DATABASE_CONNECTION_CLIENT_NAME=evolution
+      # Credenciais do painel de gerenciamento local
+      - MANAGER_ENABLED=true
+      - MANAGER_USERNAME=admin
+      - MANAGER_PASSWORD=pastoraideploy2026
     depends_on:
       - postgres
       - redis

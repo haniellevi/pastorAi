@@ -20,3 +20,9 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# Pi-specific
+.pi/
+central-sp-qrcode.png
+evolution-compose.yml
+docs/ESTUDO_DOCS_OFICIAIS.md

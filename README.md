@@ -31,6 +31,10 @@ As regras do produto devem ser documentadas primeiro em `docs/`. Depois disso, o
 
 O plano completo de execucao do MVP esta em `docs/PLANO_EXECUCAO_MVP.md`.
 
+## Estudo Oficial
+
+O resumo das documentacoes oficiais da stack e a politica de "modo estudo" estao em `docs/ESTUDO_DOCS_OFICIAIS.md`.
+
 ## Proximos passos
 
 1. Definir o schema Supabase em `docs/regras_banco.md`.

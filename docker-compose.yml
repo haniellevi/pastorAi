@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: evolution-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=evolution_db_pass_129
+      - POSTGRES_DB=evolution
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
+
+  redis:
+    image: redis:7-alpine
+    container_name: evolution-redis
+    command: redis-server --appendonly yes
+    restart: always
+    volumes:
+      - redis_data:/data
+    networks:
+      - default
+
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: evolution-api
+    restart: always
+    ports:
+      - "8080:8080" # Expondo a porta para o host da VPS
+    environment:
+      - SERVER_PORT=8080
+      - SERVER_URL=https://whatsapp.filadelfiacorrente.com
+      - SERVER_TYPE=http
+      - API_KEY=ev_api_1d283f5e9c7a4b6p0qrs8tuvx2y3z4w5
+      - AUTH_LOCAL_TOKEN=ev_auth_6a7b8c9d0e1f2g3h4i5j6k7l8m9n0o1p
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://redis:6379
+      - CACHE_REDIS_PREFIX_KEY=evolution
+      - WEBSOCKET_ENABLED=true
+      - MANAGER_ENABLED=true
+      - MANAGER_USERNAME=admin
+      - MANAGER_PASSWORD=pastoraideploy2026
+      # Configurações do painel de gerenciamento (Manager Web)
+      - MANAGER_ENABLED=true
+      - MANAGER_USERNAME=admin
+      - MANAGER_PASSWORD=pastoraideploy2026
+      
+      # Banco de dados persistente para a Evolution API
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:evolution_db_pass_129@postgres:5432/evolution?schema=public
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - default
+      - hermes_net
+
+networks:
+  default:
+  hermes_net:
+    external: true
+    name: hermes-local_default
+
+volumes:
+  postgres_data:
+  redis_data:
+  evolution_instances:
