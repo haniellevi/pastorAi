@@ -2,9 +2,9 @@
 -- Dois Tenants (Igrejas) para testar o isolamento por RLS de forma robusta
 
 -- 1. Igrejas
-INSERT INTO public.igrejas (id, nome_fantasia, cnpj, ativo) VALUES
-('a0000000-0000-0000-0000-000000000001', 'Igreja Central de Teste', '12.345.678/0001-90', true),
-('b0000000-0000-0000-0000-000000000002', 'Igreja da Esperanca (Tenant B)', '98.765.432/0001-21', true)
+INSERT INTO public.igrejas (id, nome_fantasia, cnpj, ativo, evolution_instance) VALUES
+('a0000000-0000-0000-0000-000000000001', 'Igreja Central de Teste', '12.345.678/0001-90', true, 'central-sp'),
+('b0000000-0000-0000-0000-000000000002', 'Igreja da Esperanca (Tenant B)', '98.765.432/0001-21', true, 'esperanca-rj')
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Membros da Igreja Central (Tenant A)
