@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from backend.schemas.evolution import EvolutionWebhookPayload
 from backend.database.repositories import IgrejasRepository, IdempotencyRepository
+from backend.agents import run_agent
+from backend.integrations.evolution import evolution_client
 import logging
 
 # Configuração simples de logging
@@ -12,6 +14,18 @@ router = APIRouter(prefix="/webhooks", tags=["Webhooks"])
 # Instancia os repositórios usando o cliente padrão
 igrejas_repo = IgrejasRepository()
 idempotency_repo = IdempotencyRepository()
+
+async def process_whatsapp_message_with_agent(igreja_id: str, phone: str, message: str, instance_name: str):
+    """
+    Processa a mensagem do WhatsApp rodando o agente LangGraph e enviando a resposta via Evolution API.
+    Executado em segundo plano para não travar a resposta do webhook.
+    """
+    try:
+        response_text = await run_agent(igreja_id, phone, message, instance_name)
+        if response_text:
+            await evolution_client.send_message(instance_name, phone, response_text)
+    except Exception as e:
+        logger.error(f"Erro ao rodar agente para {phone} em segundo plano: {str(e)}")
 
 @router.post("/evolution")
 async def evolution_webhook(payload: EvolutionWebhookPayload, background_tasks: BackgroundTasks):
@@ -48,7 +62,13 @@ async def evolution_webhook(payload: EvolutionWebhookPayload, background_tasks: 
     logger.info(f"Igreja: {igreja['nome_fantasia']} | ID: {igreja_id}")
     logger.info(f"Remetente: {sender_phone} ({push_name}) | Texto: {message_text}")
 
-    # TODO: Iniciar fluxo do agente de IA via LangGraph de forma assíncrona
-    # background_tasks.add_task(process_whatsapp_message_with_agent, igreja_id, sender_phone, message_text, push_name, payload.instance)
+    # Iniciar fluxo do agente de IA via LangGraph de forma assíncrona
+    background_tasks.add_task(
+        process_whatsapp_message_with_agent, 
+        igreja_id, 
+        sender_phone, 
+        message_text, 
+        payload.instance
+    )
 
     return {"status": "success", "message": "Webhook processado e enfileirado com sucesso."}
