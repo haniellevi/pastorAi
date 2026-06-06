@@ -67,18 +67,8 @@ Cole o seguinte conteúdo dentro do arquivo:
 version: '3.8'
 
 services:
-  redis:
-    image: redis:7-alpine
-    container_name: evolution-redis
-    command: redis-server --appendonly yes
-    restart: always
-    volumes:
-      - redis_data:/data
-    ports:
-      - "6379:6379"
-
   evolution-api:
-    image: atendare/evolution-api:latest
+    image: atendai/evolution-api:latest
     container_name: evolution-api
     restart: always
     ports:
@@ -86,19 +76,44 @@ services:
     environment:
       - SERVER_PORT=8080
       - SERVER_URL=https://evolution.seudominio.com.br
-      - SERVER_TYPE=https
+      - SERVER_TYPE=http
       - API_KEY=SuaChaveSecretaDeAPI_MudeAqui
       - CACHE_REDIS_ENABLED=true
       - CACHE_REDIS_URI=redis://redis:6379
       - CACHE_REDIS_PREFIX_KEY=evolution
       - AUTH_LOCAL_TOKEN=SuaChaveSecretaDeAPI_MudeAqui
       - WEBSOCKET_ENABLED=true
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:evolution_db_pass_129@postgres:5432/evolution?schema=public
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution
     depends_on:
+      - postgres
       - redis
     volumes:
       - evolution_instances:/evolution/instances
 
+  postgres:
+    image: postgres:15-alpine
+    container_name: evolution-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=evolution_db_pass_129
+      - POSTGRES_DB=evolution
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: evolution-redis
+    command: redis-server --appendonly yes
+    restart: always
+    volumes:
+      - redis_data:/data
+
 volumes:
+  postgres_data:
   redis_data:
   evolution_instances:
 ```

@@ -6,13 +6,18 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: pastorai-backend
-    ports:
-      - "8000:8000"
+    restart: always
     env_file:
       - .env
-    restart: always
+    networks:
+      - hermes_net
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
+
+networks:
+  hermes_net:
+    external: true
+    name: hermes-local_default

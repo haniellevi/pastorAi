@@ -22,15 +22,15 @@ WORKDIR /app
 COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
 
-# Copia o código da aplicação
-COPY . .
+# Copia o código da aplicação para a subpasta backend/
+COPY . ./backend/
 
 # Expõe a porta usada pelo FastAPI (8000)
 EXPOSE 8000
 
 # Variáveis de ambiente padrão para otimização do Python
-ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONTDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 # Comando para iniciar o servidor de produção com Uvicorn
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "backend.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
